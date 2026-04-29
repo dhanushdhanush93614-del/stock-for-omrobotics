@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Stock IN — OM Electronics</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<style>
+  :root{--black:#0a0a0a;--dark:#111;--card:#161616;--card2:#1c1c1c;--border:#242424;--yellow:#FFD600;--yellow-deep:#F5B800;--yellow-glow:rgba(255,214,0,0.16);--text:#F5F5F5;--muted:#888;--danger:#FF4444;--success:#00E676;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;font-family:'Rajdhani',sans-serif;background:var(--black);color:var(--text);}
+  #bgVideo{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:0.12;pointer-events:none;}
+  .overlay{position:fixed;inset:0;background:rgba(10,10,10,0.9);z-index:1;pointer-events:none;}
+  .shell{position:relative;z-index:2;min-height:100vh;}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:2px solid var(--yellow);background:rgba(10,10,10,0.85);backdrop-filter:blur(12px);position:sticky;top:0;z-index:100;}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:3px;color:var(--yellow);}
+  .logo span{color:var(--text);opacity:.7;}
+  .nav-links{display:flex;gap:6px;}
+  .nav-links a{padding:8px 18px;border:1.5px solid var(--border);border-radius:2px;color:var(--muted);font-size:.9rem;font-weight:600;letter-spacing:1.5px;text-decoration:none;text-transform:uppercase;transition:all .2s;}
+  .nav-links a:hover,.nav-links a.active{color:var(--yellow);border-color:var(--yellow);background:var(--yellow-glow);}
+
+  .page-header{padding:40px 40px 10px;border-bottom:1px solid var(--border);}
+  .page-header h1{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:4px;color:var(--yellow);}
+  .page-header p{color:var(--muted);letter-spacing:1.5px;font-size:.9rem;text-transform:uppercase;margin-top:4px;}
+
+  .main-grid{display:grid;grid-template-columns:1fr 420px;gap:0;min-height:calc(100vh - 160px);}
+
+  /* FORM PANEL */
+  .form-panel{padding:36px 40px;border-right:1.5px solid var(--border);}
+  .section-title{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:3px;color:var(--yellow);border-left:3px solid var(--yellow);padding-left:12px;margin-bottom:20px;}
+
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+  .form-group{display:flex;flex-direction:column;gap:6px;}
+  .form-group label{font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .form-group input,.form-group select,.form-group textarea{background:var(--card2);border:1.5px solid var(--border);border-radius:3px;padding:11px 14px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:600;outline:none;transition:border-color .2s,box-shadow .2s;}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow-glow);}
+  .form-group select option{background:var(--dark);}
+  .form-group textarea{resize:vertical;min-height:70px;}
+  .full{grid-column:1/-1;}
+
+  /* CART */
+  .cart-section{margin-top:28px;}
+  .cart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .cart-list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;}
+  .cart-item{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--border);border-radius:3px;padding:10px 14px;}
+  .cart-item-name{flex:1;font-weight:600;font-size:.95rem;}
+  .cart-item-qty{font-family:'Share Tech Mono',monospace;color:var(--yellow);font-size:.9rem;min-width:50px;text-align:center;}
+  .cart-item-price{font-family:'Share Tech Mono',monospace;color:var(--text);font-size:.9rem;min-width:80px;text-align:right;}
+  .cart-item-del{background:none;border:none;color:var(--danger);cursor:pointer;font-size:1.1rem;padding:2px 6px;transition:opacity .2s;}
+  .cart-item-del:hover{opacity:.7;}
+  .cart-empty{color:var(--muted);font-size:.88rem;letter-spacing:1.5px;padding:18px;text-align:center;border:1px dashed var(--border);border-radius:3px;}
+  .cart-total{display:flex;justify-content:space-between;align-items:center;padding:14px 0 0;border-top:1.5px solid var(--border);margin-top:12px;}
+  .cart-total-label{font-size:.78rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+  .cart-total-val{font-family:'Bebas Neue',sans-serif;font-size:2rem;color:var(--yellow);}
+
+  .btn-primary{display:block;width:100%;margin-top:22px;padding:15px;background:var(--yellow);color:var(--black);border:none;border-radius:3px;font-family:'Bebas Neue',sans-serif;font-size:1.3rem;letter-spacing:3px;cursor:pointer;transition:background .2s,transform .15s;}
+  .btn-primary:hover{background:var(--yellow-deep);transform:translateY(-1px);}
+  .btn-primary:disabled{opacity:.5;cursor:not-allowed;}
+
+  /* SIDEBAR — Stock Ledger */
+  .ledger-panel{padding:36px 28px;overflow-y:auto;max-height:calc(100vh - 80px);position:sticky;top:80px;}
+  .ledger-list{display:flex;flex-direction:column;gap:8px;margin-top:16px;}
+  .ledger-card{background:var(--card2);border:1px solid var(--border);border-radius:3px;padding:12px 14px;display:flex;align-items:center;gap:12px;}
+  .ledger-icon{font-size:1.4rem;}
+  .ledger-info{flex:1;}
+  .ledger-name{font-weight:700;font-size:.95rem;}
+  .ledger-cat{font-size:.72rem;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+  .ledger-stock{font-family:'Share Tech Mono',monospace;font-size:.9rem;color:var(--yellow);}
+  .ledger-low{color:var(--danger);}
+  .search-box{background:var(--card2);border:1.5px solid var(--border);border-radius:3px;padding:9px 13px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:.95rem;width:100%;outline:none;margin-bottom:14px;}
+  .search-box:focus{border-color:var(--yellow);}
+
+  /* TOAST */
+  #toast{position:fixed;bottom:30px;right:30px;z-index:999;background:var(--yellow);color:var(--black);padding:14px 26px;border-radius:3px;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:2px;display:none;animation:slideUp .3s ease;}
+  @keyframes slideUp{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+
+  @media(max-width:900px){.main-grid{grid-template-columns:1fr;}.ledger-panel{position:static;max-height:none;}.form-panel{border-right:none;border-bottom:1.5px solid var(--border);}nav{padding:14px 16px;}.form-panel,.ledger-panel{padding:24px 18px;}.page-header{padding:28px 18px 10px;}}
+</style>
+</head>
+<body>
+<video id="bgVideo" autoplay muted loop playsinline>
+  <source src="https://raw.githubusercontent.com/dhanushdhanush93614-del/stock-for-omrobotics/main/6755162-hd_1080_1920_25fps.mp4" type="video/mp4"/>
+</video>
+<div class="overlay"></div>
+<div class="shell">
+  <nav>
+    <div class="logo">OM<span>ELECTRONICS</span></div>
+    <div class="nav-links">
+      <a href="index.html">HOME</a>
+      <a href="in.html" class="active">STOCK IN</a>
+      <a href="out.html">SALES OUT</a>
+      <a href="statistics.html">STATS</a>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <h1>📦 STOCK IN — OM ELECTRONICS</h1>
+    <p>Record components purchased/received into OM Electronics inventory</p>
+  </div>
+
+  <div class="main-grid">
+    <!-- FORM PANEL -->
+    <div class="form-panel">
+      <div class="section-title">ADD COMPONENTS TO CART</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Component</label>
+          <select id="compSelect">
+            <option value="">-- Select Component --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <input id="compCat" type="text" placeholder="Auto-filled" readonly style="opacity:.7;cursor:not-allowed;"/>
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input id="compQty" type="number" min="1" value="1" placeholder="Qty"/>
+        </div>
+        <div class="form-group">
+          <label>Unit Price (₹)</label>
+          <input id="compPrice" type="number" min="0" step="0.01" placeholder="0.00"/>
+        </div>
+        <div class="form-group full">
+          <label>Custom Item (if not in list)</label>
+          <input id="customComp" type="text" placeholder="Type custom component name…"/>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="addToCart()" style="margin-top:4px;width:auto;padding:10px 28px;display:inline-block;">+ ADD TO CART</button>
+
+      <!-- CART -->
+      <div class="cart-section">
+        <div class="cart-header">
+          <div class="section-title" style="margin:0">PURCHASE CART</div>
+          <button onclick="clearCart()" style="background:none;border:1px solid var(--danger);color:var(--danger);padding:4px 12px;border-radius:2px;cursor:pointer;font-size:.8rem;letter-spacing:1.5px;">CLEAR</button>
+        </div>
+        <div class="cart-list" id="cartList">
+          <div class="cart-empty">No items added yet</div>
+        </div>
+        <div class="cart-total">
+          <span class="cart-total-label">TOTAL PURCHASE VALUE</span>
+          <span class="cart-total-val" id="cartTotal">₹0.00</span>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:28px">PURCHASE DETAILS</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Supplier / Vendor</label>
+          <input id="supplier" type="text" placeholder="Supplier name"/>
+        </div>
+        <div class="form-group">
+          <label>Invoice No.</label>
+          <input id="invoice" type="text" placeholder="INV-0001"/>
+        </div>
+        <div class="form-group">
+          <label>Purchase Date</label>
+          <input id="purchaseDate" type="date"/>
+        </div>
+        <div class="form-group">
+          <label>Payment Mode</label>
+          <select id="payMode">
+            <option>Cash</option>
+            <option>UPI</option>
+            <option>Bank Transfer</option>
+            <option>Credit</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea id="notes" placeholder="Additional notes…"></textarea>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="submitBtn" onclick="submitPurchase()">✅ CONFIRM STOCK IN</button>
+    </div>
+
+    <!-- LEDGER SIDEBAR -->
+    <div class="ledger-panel">
+      <div class="section-title">CURRENT STOCK LEDGER</div>
+      <input class="search-box" id="searchBox" placeholder="🔍  Search components…" oninput="filterLedger()"/>
+      <div class="ledger-list" id="ledgerList">
+        <div class="cart-empty">Loading stock…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast">✅ STOCK RECORDED!</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, getDocs, setDoc, addDoc, updateDoc, increment, serverTimestamp, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAg4nigxlyzOrG239jBbTNSiYnr0C-hoas",
+  authDomain: "omrobotics-sales.firebaseapp.com",
+  projectId: "omrobotics-sales",
+  storageBucket: "omrobotics-sales.firebasestorage.app",
+  messagingSenderId: "1049712162777",
+  appId: "1:1049712162777:web:400d3ab4b30e74b5c28bc8"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Default component catalog
+const DEFAULT_COMPONENTS = [
+  {name:"Arduino Uno",cat:"Microcontrollers"},{name:"Arduino Nano",cat:"Microcontrollers"},
+  {name:"Arduino Mega",cat:"Microcontrollers"},{name:"Raspberry Pi 4",cat:"Microcontrollers"},
+  {name:"ESP32",cat:"Microcontrollers"},{name:"ESP8266",cat:"Microcontrollers"},
+  {name:"STM32",cat:"Microcontrollers"},{name:"NodeMCU",cat:"Microcontrollers"},
+  {name:"L298N Motor Driver",cat:"Motor Drivers"},{name:"L293D Motor Driver",cat:"Motor Drivers"},
+  {name:"A4988 Stepper Driver",cat:"Motor Drivers"},{name:"DRV8825",cat:"Motor Drivers"},
+  {name:"DC Motor 12V",cat:"Motors"},{name:"Servo Motor SG90",cat:"Motors"},
+  {name:"Servo Motor MG996R",cat:"Motors"},{name:"Stepper Motor NEMA17",cat:"Motors"},
+  {name:"BLDC Motor",cat:"Motors"},{name:"Gear Motor",cat:"Motors"},
+  {name:"HC-SR04 Ultrasonic",cat:"Sensors"},{name:"PIR Sensor",cat:"Sensors"},
+  {name:"IR Sensor",cat:"Sensors"},{name:"DHT11 Temp",cat:"Sensors"},
+  {name:"DHT22 Temp",cat:"Sensors"},{name:"MQ2 Gas Sensor",cat:"Sensors"},
+  {name:"Flex Sensor",cat:"Sensors"},{name:"Gyroscope MPU6050",cat:"Sensors"},
+  {name:"GPS Module",cat:"Communication"},{name:"Bluetooth HC-05",cat:"Communication"},
+  {name:"NRF24L01",cat:"Communication"},{name:"GSM Module SIM800",cat:"Communication"},
+  {name:"LoRa Module",cat:"Communication"},{name:"Relay 5V",cat:"Power"},
+  {name:"Buck Converter",cat:"Power"},{name:"LiPo Battery 3.7V",cat:"Power"},
+  {name:"18650 Cell",cat:"Power"},{name:"Solar Panel 5V",cat:"Power"},
+  {name:"16x2 LCD",cat:"Display"},{name:"OLED 0.96\"",cat:"Display"},
+  {name:"7-Segment Display",cat:"Display"},{name:"TFT LCD 2.8\"",cat:"Display"},
+  {name:"LED Red",cat:"Components"},{name:"LED Green",cat:"Components"},
+  {name:"LED Yellow",cat:"Components"},{name:"LED Blue",cat:"Components"},
+  {name:"Resistor Kit",cat:"Components"},{name:"Capacitor Kit",cat:"Components"},
+  {name:"Transistor BC547",cat:"Components"},{name:"Diode 1N4007",cat:"Components"},
+  {name:"Jumper Wires",cat:"Accessories"},{name:"Breadboard",cat:"Accessories"},
+  {name:"PCB Board",cat:"Accessories"},{name:"Soldering Iron",cat:"Accessories"},
+  {name:"Multimeter",cat:"Accessories"},{name:"3D Printing Filament",cat:"Materials"},
+  {name:"Hot Glue",cat:"Materials"},{name:"Acrylic Sheet",cat:"Materials"},
+];
+
+let stockData = {};
+let cart = [];
+
+// Load components into select
+async function loadComponents(){
+  const sel = document.getElementById('compSelect');
+  const snap = await getDocs(collection(db,'stock'));
+  const dbComps = {};
+  snap.forEach(d=>{ dbComps[d.id] = d.data(); stockData[d.id] = d.data(); });
+  // Merge defaults + DB
+  const allComps = [...DEFAULT_COMPONENTS];
+  snap.forEach(d=>{
+    if(!allComps.find(c=>c.name===d.data().name)) allComps.push({name:d.data().name,cat:d.data().category||'Other'});
+  });
+  allComps.sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name));
+  // Group by category
+  const grouped = {};
+  allComps.forEach(c=>{
+    if(!grouped[c.cat]) grouped[c.cat]=[];
+    grouped[c.cat].push(c);
+  });
+  sel.innerHTML = '<option value="">-- Select Component --</option>';
+  Object.entries(grouped).forEach(([cat,comps])=>{
+    const og = document.createElement('optgroup');
+    og.label = cat;
+    comps.forEach(c=>{
+      const o = document.createElement('option');
+      o.value=c.name; o.textContent=c.name;
+      o.dataset.cat=c.cat;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+}
+
+// Auto-fill category
+document.getElementById('compSelect').addEventListener('change',function(){
+  const opt = this.options[this.selectedIndex];
+  document.getElementById('compCat').value = opt.dataset.cat||'';
+});
+
+// Ledger
+function renderLedger(filter=''){
+  const list = document.getElementById('ledgerList');
+  const items = Object.entries(stockData).filter(([k,v])=>!filter||v.name?.toLowerCase().includes(filter));
+  if(!items.length){list.innerHTML='<div class="cart-empty">No stock data yet</div>';return;}
+  list.innerHTML = items.map(([id,v])=>{
+    const qty = v.qty||0;
+    const low = qty < 5;
+    return `<div class="ledger-card">
+      <span class="ledger-icon">🔩</span>
+      <div class="ledger-info">
+        <div class="ledger-name">${v.name||id}</div>
+        <div class="ledger-cat">${v.category||'—'}</div>
+      </div>
+      <span class="ledger-stock ${low?'ledger-low':''}">${qty} pcs${low?' ⚠️':''}</span>
+    </div>`;
+  }).join('');
+}
+window.filterLedger = ()=>renderLedger(document.getElementById('searchBox').value.toLowerCase());
+
+// Live stock listener
+onSnapshot(collection(db,'stock'), snap=>{
+  stockData={};
+  snap.forEach(d=>stockData[d.id]=d.data());
+  renderLedger(document.getElementById('searchBox').value.toLowerCase());
+});
+
+// CART
+window.addToCart = ()=>{
+  const sel = document.getElementById('compSelect');
+  const custom = document.getElementById('customComp').value.trim();
+  const name = custom || sel.value;
+  const cat = document.getElementById('compCat').value || 'Other';
+  const qty = parseInt(document.getElementById('compQty').value)||1;
+  const price = parseFloat(document.getElementById('compPrice').value)||0;
+  if(!name){alert('Please select or type a component');return;}
+  const existing = cart.find(c=>c.name===name);
+  if(existing){existing.qty+=qty;existing.price=price;}
+  else cart.push({name,cat,qty,price});
+  renderCart();
+  document.getElementById('customComp').value='';
+  document.getElementById('compQty').value=1;
+  document.getElementById('compPrice').value='';
+};
+
+function renderCart(){
+  const list = document.getElementById('cartList');
+  if(!cart.length){list.innerHTML='<div class="cart-empty">No items added yet</div>';document.getElementById('cartTotal').textContent='₹0.00';return;}
+  list.innerHTML = cart.map((c,i)=>`
+    <div class="cart-item">
+      <span class="cart-item-name">${c.name}</span>
+      <span class="cart-item-qty">×${c.qty}</span>
+      <span class="cart-item-price">₹${(c.qty*c.price).toFixed(2)}</span>
+      <button class="cart-item-del" onclick="removeFromCart(${i})">✕</button>
+    </div>`).join('');
+  const total = cart.reduce((s,c)=>s+c.qty*c.price,0);
+  document.getElementById('cartTotal').textContent = '₹'+total.toFixed(2);
+}
+window.removeFromCart = i=>{cart.splice(i,1);renderCart();};
+window.clearCart = ()=>{cart=[];renderCart();};
+
+// SUBMIT
+window.submitPurchase = async()=>{
+  if(!cart.length){alert('Cart is empty!');return;}
+  const btn = document.getElementById('submitBtn');
+  btn.disabled=true;btn.textContent='SAVING…';
+  try{
+    const date = document.getElementById('purchaseDate').value || new Date().toISOString().split('T')[0];
+    const totalAmt = cart.reduce((s,c)=>s+c.qty*c.price,0);
+    // Add transaction
+    await addDoc(collection(db,'transactions'),{
+      type:'purchase',shop:'OM Electronics',
+      items:cart,amount:totalAmt,
+      supplier:document.getElementById('supplier').value,
+      invoice:document.getElementById('invoice').value,
+      payMode:document.getElementById('payMode').value,
+      notes:document.getElementById('notes').value,
+      date,timestamp:serverTimestamp()
+    });
+    // Update stock for each item
+    for(const c of cart){
+      const id = c.name.toLowerCase().replace(/[^a-z0-9]/g,'_');
+      const ref = doc(db,'stock',id);
+      const snap = await getDoc(ref);
+      if(snap.exists()){
+        await updateDoc(ref,{qty:increment(c.qty),lastPrice:c.price,updatedAt:serverTimestamp()});
+      } else {
+        await setDoc(ref,{name:c.name,category:c.cat,qty:c.qty,lastPrice:c.price,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+      }
+    }
+    // Update meta stats
+    const metaRef = doc(db,'_meta','stats');
+    const metaSnap = await getDoc(metaRef);
+    if(metaSnap.exists()){
+      await updateDoc(metaRef,{totalPurchase:increment(totalAmt)});
+    } else {
+      await setDoc(metaRef,{totalPurchase:totalAmt,totalSales:0,totalQty:0,projectRevenue:0});
+    }
+    // Show toast
+    const t=document.getElementById('toast');t.style.display='block';setTimeout(()=>t.style.display='none',3000);
+    cart=[];renderCart();
+    document.getElementById('supplier').value='';
+    document.getElementById('invoice').value='';
+    document.getElementById('notes').value='';
+  }catch(e){alert('Error: '+e.message);}
+  btn.disabled=false;btn.textContent='✅ CONFIRM STOCK IN';
+};
+
+// Init
+document.getElementById('purchaseDate').value = new Date().toISOString().split('T')[0];
+loadComponents();
+</script>
+</body>
+</html>
